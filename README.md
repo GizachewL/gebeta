@@ -2,59 +2,55 @@
 
 **Software by Gizachew Hatau**
 
-Play **Gebeta** locally or **online** against remote players matched by skill level.  
-Persistent data is stored in **MongoDB**.
+Traditional Ethiopian board game with **accounts**, **skill matchmaking**, **real-time online multiplayer**, and **MongoDB** storage.
 
-**Repository:** https://github.com/GizachewL/gebeta
+Repository: https://github.com/GizachewL/gebeta
 
 ## Features
 
 - Authentic 2×6 Gebeta rules (multi-lap sowing, capture of fours)
-- User accounts (register / log in)
-- Skill rating & levels (Beginner → Master)
-- Online matchmaking by rating
+- User accounts (register / login)
+- Skill rating & levels: Beginner → Intermediate → Advanced → Expert → Master
+- Online matchmaking by rating (±200)
 - Real-time multiplayer (Socket.IO)
-- Game history & leaderboard in MongoDB
-- Local 2-player and vs AI modes
+- Game history & leaderboard (MongoDB)
+- Local 2-player and vs AI
 
-## Deploy (Render – free)
-
-1. Create a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster  
-2. Network Access → **Allow Access from Anywhere** (`0.0.0.0/0`)  
-3. Database Access → create a user  
-4. Connect → Drivers → copy URI and add `/gebeta` before `?`  
-5. Go to [https://render.com](https://render.com) → **New → Web Service**  
-6. Connect GitHub repo **GizachewL/gebeta**  
-7. Settings:
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server.js`
-8. Environment variables:
-   - `MONGODB_URI` = your Atlas connection string  
-9. Deploy → open the `https://gebeta-xxxx.onrender.com` URL  
-
-## Run locally
+## Quick start (local)
 
 ```bash
-git clone https://github.com/GizachewL/gebeta.git
-cd gebeta
 npm install
-export MONGODB_URI="mongodb+srv://USER:PASS@cluster.mongodb.net/gebeta"
+export MONGODB_URI="mongodb+srv://USER:PASSWORD@cluster.mongodb.net/gebeta?retryWrites=true&w=majority"
 npm start
 ```
 
-Open http://localhost:3000
+Open **http://localhost:3000**
+
+## MongoDB Atlas setup
+
+1. https://www.mongodb.com/cloud/atlas → free M0 cluster  
+2. **Database Access** → create user  
+3. **Network Access** → Allow Access from Anywhere (`0.0.0.0/0`)  
+4. **Connect** → Drivers → copy URI and add `/gebeta` before `?`
+
+## Deploy on Render (public URL)
+
+1. Connect GitHub repo **GizachewL/gebeta** on https://render.com  
+2. Build: `npm install` | Start: `node server.js`  
+3. Env: `MONGODB_URI` = your Atlas string  
+4. Deploy → open `*.onrender.com`
 
 ## How to play online
 
-1. Register an account  
+1. Register  
 2. Click **Play Online**  
-3. Wait to be matched with a player near your rating  
-4. Play in real time  
+3. Second player (another browser/account) also clicks **Play Online**  
+4. Play when matched  
 
 ## Credits
 
 Traditional game: Ethiopian & Eritrean players.  
-Software conversion, online multiplayer, MongoDB backend: **Gizachew Hatau**.
+Software: **Gizachew Hatau**.
 
 ## License
 
