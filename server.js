@@ -1,6 +1,7 @@
 /**
  * Gebeta (ገበጣ) – Backend with MongoDB
  * Accounts · Skill matchmaking · Online multiplayer · History
+ * Full rules · Winner rewards (+15)
  * Software by Gizachew Hatau
  */
 const express = require('express');
@@ -110,6 +111,9 @@ async function updateRatings(winnerId, loserId, draw) {
   }
   w.gamesPlayed = (w.gamesPlayed || 0) + 1;
   l.gamesPlayed = (l.gamesPlayed || 0) + 1;
+  if (!draw) {
+    w.rating += 15;
+  }
   w.rating = Math.max(400, Math.min(2400, w.rating));
   l.rating = Math.max(400, Math.min(2400, l.rating));
   await w.save();
@@ -276,7 +280,7 @@ function createRoom(qa, qb) {
       B: { userId: pB.userId, username: pB.username, rating: pB.rating, socketId: pB.socketId }
     },
     board: Array(12).fill(4), storeA: 0, storeB: 0, turn: 'A', status: 'playing',
-    passA: 0, passB: 0, startedAt: Date.now()
+    passA: 0, passB: 0, consecutivePasses: 0, lastPasser: null, startedAt: Date.now()
   };
   rooms.set(roomId, room);
   const sa = io.sockets.sockets.get(pA.socketId);
@@ -344,13 +348,32 @@ function applyMove(room, color, startIndex) {
     return false;
   };
   if (!hasMoves(room.turn)) {
+    if (room.lastPasser === room.turn) room.consecutivePasses = (room.consecutivePasses || 0) + 1;
+    else { room.consecutivePasses = 1; room.lastPasser = room.turn; }
     if (room.turn === 'A') room.passA++; else room.passB++;
-    if ((room.turn === 'A' && room.passA >= 3) || (room.turn === 'B' && room.passB >= 3)) {
-      endOnlineGame(room); return { ok: true, ended: true };
+    if (room.consecutivePasses >= 3) {
+      const passer = room.turn;
+      for (let i = 0; i < 12; i++) {
+        if (passer === 'A') room.storeB += room.board[i];
+        else room.storeA += room.board[i];
+        room.board[i] = 0;
+      }
+      endOnlineGame(room);
+      return { ok: true, ended: true };
     }
     room.turn = color;
-    if (!hasMoves(room.turn)) { endOnlineGame(room); return { ok: true, ended: true }; }
+    if (!hasMoves(room.turn)) {
+      for (let i = 0; i < 12; i++) {
+        if (room.turn === 'A') room.storeB += room.board[i];
+        else room.storeA += room.board[i];
+        room.board[i] = 0;
+      }
+      endOnlineGame(room);
+      return { ok: true, ended: true };
+    }
   } else {
+    room.consecutivePasses = 0;
+    room.lastPasser = null;
     if (room.turn === 'A') room.passA = 0; else room.passB = 0;
   }
   return { ok: true };
@@ -426,16 +449,16 @@ setInterval(tryMatch, 5000);
 
 async function start() {
   try {
-    await mongoose.connect(MONGODB_URI);
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
     console.log('MongoDB connected:', MONGODB_URI.replace(/\/\/.*@/, '//***@'));
   } catch (e) {
     console.error('MongoDB connection failed:', e.message);
     console.error('Set MONGODB_URI or start local mongod. Example: mongodb://127.0.0.1:27017/gebeta');
     process.exit(1);
   }
-  server.listen(PORT, () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Gebeta server http://localhost:${PORT}`);
-    console.log('MongoDB · Accounts · Matchmaking · Multiplayer');
+    console.log('MongoDB · Accounts · Matchmaking · Multiplayer · Rewards');
     console.log('Software by Gizachew Hatau');
   });
 }
