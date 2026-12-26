@@ -373,6 +373,21 @@ io.on('connection', (socket) => {
     room.chat.push(msg);
     io.to(roomId).emit('chat', msg);
   });
+  // Message to one online player, or to everyone ('*')
+  socket.on('direct_chat', (data, reply) => {
+    if (typeof reply !== 'function') return;
+    if (!socket.user) return reply({ ok: false, error: 'Please log in' });
+    const text = String(data?.text || '').slice(0, 200).trim();
+    const to = String(data?.to || '');
+    if (!text || !to) return reply({ ok: false, error: 'Empty message' });
+    if (Date.now() - (socket.lastDirect || 0) < 1000) return reply({ ok: false, error: 'Please wait a second' });
+    socket.lastDirect = Date.now();
+    const msg = { from: socket.user.username, to, text, at: Date.now() };
+    const targets = [...online.values()].filter(o => to === '*' || o.username === to);
+    if (!targets.length) return reply({ ok: false, error: 'That player is offline' });
+    targets.forEach(o => { if (o.socketId !== socket.id) io.to(o.socketId).emit('direct_chat', msg); });
+    reply({ ok: true });
+  });
   socket.on('disconnect', () => {
     removeFromQueue(socket.userId);
     if (socket.userId && online.get(socket.userId)?.socketId === socket.id) {
