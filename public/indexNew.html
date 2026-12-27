@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Gebeta (ገበጣ) – Traditional Ethiopian strategy game. Full rules, online multiplayer, skill rewards. By Gizachew Hatau.">
+<title>Gebeta (ገበጣ) | Ethiopian Strategy Game – Gizachew Hatau</title>
+<style>
+:root{--board:#5c3a21;--pit:#3a1f0e;--wood:repeating-linear-gradient(177deg,rgba(60,28,8,0) 0 7px,rgba(60,28,8,.22) 8px 9px,rgba(255,214,150,.08) 11px 15px,rgba(60,28,8,0) 17px 23px),linear-gradient(180deg,#b9753a,#96561f 45%,#a9672e 70%,#7a4318);--a:#27ae60;--b:#c0392b;--seed:#ecf0f1;--hi:#f1c40f;--text:#2c1810;--accent:#8b5a2b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160deg,#f8f1e3,#e8d9c0);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;line-height:1.55}
+header{text-align:center}
+h1{font-size:clamp(1.5rem,5vw,2.2rem);color:var(--board)}
+.subtitle{font-size:.9rem;color:#6b4c35}
+.credit{font-size:.8rem;color:var(--accent);font-weight:600}
+.top-bar,.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.top-bar{margin:10px 0}
+.chip{background:#fff;padding:6px 14px;border-radius:20px;font-size:.85rem;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.status-panel{font-size:1.05rem;font-weight:700;margin:4px 0 14px;padding:10px 22px;border-radius:30px;background:#fff;text-align:center;max-width:95%;box-shadow:0 4px 12px rgba(0,0,0,.08);border:2px solid #1a5276;color:#1a5276}
+.status-turn-a{color:var(--a);border-color:var(--a)}
+.status-turn-b{color:var(--b);border-color:var(--b)}
+.status-queue{color:#7d3c98;border-color:#7d3c98}
+.status-reward{color:#9a7b0a;border-color:var(--hi);background:#fef9e7}
+.gebeta-board{background:var(--wood);border:3px solid #5a2f10;width:100%;max-width:720px;padding:16px 10px 26px;border-radius:28px;box-shadow:0 16px 36px rgba(0,0,0,.35),inset 0 3px 10px rgba(255,255,255,.12);display:flex;align-items:center;gap:clamp(5px,1.5vw,12px);user-select:none}
+.store{flex:0 0 clamp(36px,10vw,68px);height:clamp(110px,28vw,190px);background:var(--pit);border-radius:34px;box-shadow:inset 0 8px 12px rgba(0,0,0,.55);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:6px 4px;position:relative}
+.store-label{position:absolute;color:#fff;text-shadow:0 1px 3px #000;font-size:.7rem;font-weight:700;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.pits-grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.3vw,10px)}
+.pit{appearance:none;border:none;background:var(--pit);aspect-ratio:1;width:100%;border-radius:50%;box-shadow:inset 0 6px 10px rgba(0,0,0,.55);cursor:pointer;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:clamp(13px,3vw,18px) clamp(2px,.8vw,8px) 2px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.pit.playable-a{outline:2px solid var(--a)}
+.pit.playable-b{outline:2px solid var(--b)}
+.pit.playable-a:hover,.pit.playable-b:hover{transform:scale(1.06)}
+.pit:disabled{cursor:not-allowed}
+.pit.highlight{box-shadow:inset 0 6px 10px rgba(0,0,0,.55),0 0 16px 4px var(--hi)}
+.pit-count{position:absolute;top:2px;left:50%;transform:translateX(-50%);color:#fff;font-size:.75rem;font-weight:700;line-height:1}
+.seed{width:clamp(5px,1.5vw,12px);height:clamp(5px,1.5vw,12px);background:radial-gradient(circle at 30% 30%,#fff,var(--seed));border-radius:50%;box-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.controls{margin-top:18px}
+.btn{background:var(--board);color:#fff;border:none;padding:10px 16px;font-size:.9rem;font-weight:600;border-radius:10px;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#7d5a3c}
+.btn.online{background:#1a5276}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:900px;margin-top:18px}
+.side-panel,.info-section{background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.side-panel{padding:12px 14px;flex:1 1 260px}
+.side-panel h3{color:var(--board);font-size:.95rem;margin-bottom:8px}
+.scroll-list{list-style:none;max-height:160px;overflow-y:auto;font-size:.85rem;overflow-wrap:anywhere}
+.chat-row{display:flex;gap:6px;margin-top:8px}
+.chat-row input{flex:1;min-width:0;padding:8px;border:1px solid #ddd;border-radius:8px}
+.info-section{max-width:900px;width:100%;margin-top:20px;overflow:hidden}
+.tabs{display:flex;background:#f0e6d8;flex-wrap:wrap}
+.tab{flex:1;min-width:80px;padding:12px 6px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#5c3a21;font-size:.82rem}
+.tab.active{background:#fff;box-shadow:0 -2px 0 var(--accent) inset}
+.panel{display:none;padding:18px 22px;font-size:.95rem}
+.panel.active{display:block}
+.panel h2{color:var(--board);margin-bottom:8px;font-size:1.15rem}
+.panel h3{margin:14px 0 4px;color:#5c3a21;font-size:1.02rem}
+.panel ul,.panel ol{padding-left:22px;margin:6px 0 10px}
+.panel p{margin:8px 0}
+.panel ul.leaderboard{list-style:none;padding:0}
+.leaderboard li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-bottom:1px solid #eee;font-size:.9rem}
+.leaderboard li:nth-child(odd){background:#faf6f0}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto}
+.modal h2{color:var(--board);margin-bottom:8px;font-size:1.2rem}
+.modal label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+.modal input,.modal select{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:1rem}
+.err{color:#c0392b;font-size:.85rem;margin-top:8px;min-height:1.2em}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.reward-box{background:#fef9e7;border:2px solid var(--hi);border-radius:12px;padding:14px;margin-top:8px;text-align:center}
+.reward-box .big{font-size:1.4rem;font-weight:800;color:#9a7b0a}
+.players{display:flex;justify-content:space-between;gap:10px;width:100%;max-width:720px;margin-bottom:10px}
+.player{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px;border:2px solid transparent}
+.player.active.pa{border-color:var(--a)}.player.active.pb{border-color:var(--b)}
+.player.pb{flex-direction:row-reverse;text-align:right}
+.avatar{flex:0 0 clamp(56px,16vw,84px);line-height:0}.avatar svg{width:100%;height:auto}
+.player-info{min-width:0;font-size:.8rem;overflow-wrap:anywhere}.player-info strong{display:block;font-size:.9rem}
+.mood-happy svg,.mood-won svg{animation:bounce .6s 3}
+.mood-sad svg,.mood-lost svg{animation:shake .4s 3}
+.mood-thinking svg{animation:breathe 1.6s infinite}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes breathe{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.avatar svg{animation:none!important}}
+.chat-to{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:.85rem}
+.chat-row.name input{flex:1}
+.chat-to select{flex:1;min-width:0;padding:7px;border:1px solid #ddd;border-radius:8px}
+.level-box{font-size:.85rem;font-weight:600;color:#6b4c35;text-align:center;margin-bottom:8px}
+#lang{border:none;font:inherit;font-size:.85rem}
+.tools{margin-top:8px}.tools select{padding:9px;border-radius:10px;border:1px solid #cbb;font:inherit;font-size:.85rem}
+.clock{font-size:1.1rem;font-weight:800;font-variant-numeric:tabular-nums}
+.moves{max-width:900px;width:100%;margin-top:14px}
+.puzzle-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--wood);padding:10px;border-radius:16px;margin:10px 0}
+.puzzle-grid button{aspect-ratio:1;border-radius:50%;border:none;background:var(--pit);color:#fff;font-weight:800;font-size:1rem}
+.puzzle-grid button.mine{outline:2px solid var(--a);cursor:pointer}
+footer{margin-top:28px;text-align:center;font-size:.8rem;color:#7a5c42;padding-bottom:20px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gebeta <span style="font-weight:400">(ገበጣ)</span></h1>
+  <div class="subtitle">Traditional Ethiopian Strategy Game · Online · Skill Rewards</div>
+  <div class="credit">Software by <strong>Gizachew Hatau</strong></div>
+</header>
+
+<div class="top-bar">
+  <label class="chip">🌐 <select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromoo</option></select></label>
+  <span class="chip" id="user-chip">Guest</span>
+  <span class="chip" id="online-chip">Online: 0</span>
+  <button class="btn secondary" id="btn-auth">Log in / Register</button>
+  <button class="btn secondary" id="btn-logout" style="display:none">Log out</button>
+</div>
+
+<div class="level-box" id="level-box"></div>
+<div id="status" class="status-panel" role="status"></div>
+
+<div class="players">
+  <div class="player pa" id="player-A"><div class="avatar" id="avatar-A"></div><div class="player-info" id="info-A"></div></div>
+  <div class="player pb" id="player-B"><div class="avatar" id="avatar-B"></div><div class="player-info" id="info-B"></div></div>
+</div>
+
+<div class="gebeta-board">
+  <div class="store" id="store-b"></div>
+  <div class="pits-grid" id="pits"></div>
+  <div class="store" id="store-a"></div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-new">New Local Game</button>
+  <button class="btn secondary" id="btn-mode">Mode: 2 Players</button>
+  <button class="btn online" id="btn-online">Play Online</button>
+  <button class="btn secondary" id="btn-cancel" style="display:none">Cancel Search</button>
+  <button class="btn secondary" id="btn-voice">Voice: On</button>
+  <button class="btn secondary" id="btn-how">How to Play</button>
+</div>
+
+<div class="controls tools">
+  <button class="btn secondary" id="btn-hint"></button>
+  <button class="btn secondary" id="btn-undo"></button>
+  <select id="clock-select"><option value="0"></option><option value="3"></option><option value="5"></option><option value="10"></option></select>
+  <button class="btn online" id="btn-puzzle"></button>
+</div>
+
+<div class="layout">
+  <div class="side-panel"><h3>Players online</h3><ul class="scroll-list" id="online-list"><li>Log in to see players</li></ul>
+    <form class="chat-row" id="invite-form"><input id="invite-name" maxlength="20"><button class="btn online" type="submit" id="btn-invite"></button></form>
+    <p id="invite-status" role="status"></p>
+    <button class="btn secondary" id="btn-withdraw" style="display:none"></button></div>
+  <div class="side-panel"><h3>Game chat</h3><ul class="scroll-list" id="chat-log"><li id="chat-empty">Messages appear here</li></ul>
+    <label class="chat-to">To <select id="chat-to"><option value="">My opponent</option><option value="*">Everyone online</option><option value="?"></option></select></label>
+    <div class="chat-row name" id="name-row" hidden><input id="chat-name" maxlength="20"></div>
+    <div class="chat-row"><input id="chat-input" maxlength="200" placeholder="Message…"><button class="btn secondary" id="btn-send">Send</button></div>
+  </div>
+</div>
+
+<div class="side-panel moves">
+  <h3 id="moves-title"></h3>
+  <ul class="scroll-list" id="move-list"></ul>
+  <div class="actions"><button class="btn secondary" id="btn-review"></button></div>
+</div>
+
+<div class="info-section" id="info">
+  <div class="tabs">
+    <button class="tab active" data-tab="about">About</button>
+    <button class="tab" data-tab="rules">Rules</button>
+    <button class="tab" data-tab="rewards">Rewards</button>
+    <button class="tab" data-tab="online">Online</button>
+    <button class="tab" data-tab="leaderboard">Leaderboard</button>
+  </div>
+  <div id="panel-about" class="panel active">
+    <h2>About Gebeta (ገበጣ)</h2>
+    <p><strong>Gebeta</strong> (also spelled <em>Gabata</em>) is a traditional Ethiopian count-and-capture board game in the mancala family. It has been played for generations across Ethiopia and Eritrea, often carved into wood or into the ground, using seeds, pebbles, or beans.</p>
+    <p>This digital version uses a <strong>2×6 educational variant</strong>: 12 pits with 4 seeds in each at the start (48 seeds), multi-lap sowing, and capture of groups of exactly four.</p>
+    <p>Software, online multiplayer, skill ratings and rewards by <strong>Gizachew Hatau</strong>.</p>
+  </div>
+  <div id="panel-rules" class="panel">
+    <h2>Full Rules</h2>
+    <h3>Setup</h3>
+    <ul>
+      <li>2 rows × 6 pits, plus a store for each player. Each pit starts with 4 seeds.</li>
+      <li>Player A owns the bottom row. Player B owns the top row.</li>
+      <li>The starting fours are not captured; only fours formed during play count.</li>
+    </ul>
+    <h3>A turn</h3>
+    <ol>
+      <li>Choose one of your non-empty pits and pick up all its seeds.</li>
+      <li>Sow anti-clockwise, one seed into each following pit.</li>
+      <li>If your last seed lands in a pit that already had seeds, pick them all up and continue.</li>
+      <li>Your turn ends when your last seed lands in an empty pit.</li>
+    </ol>
+    <h3>Capturing fours</h3>
+    <ul>
+      <li>If a pit reaches exactly 4 while you still hold seeds, the owner of that row captures them.</li>
+      <li>If your last seed makes a four, you capture it and your turn ends.</li>
+    </ul>
+    <h3>End of game</h3>
+    <ul>
+      <li>The game ends as soon as a player has no seeds to play on their turn. The opponent takes the remaining seeds.</li>
+      <li>In local games, if 100 turns go by with no capture, each player takes the seeds in their own row.</li>
+      <li>The player with more seeds wins. Equal stores is a draw.</li>
+    </ul>
+  </div>
+  <div id="panel-rewards" class="panel">
+    <h2>Winner Rewards</h2>
+    <ul>
+      <li><strong>Rating:</strong> goes up for an online win and down for a loss.</li>
+      <li><strong>Win bonus:</strong> +15 rating for a win.</li>
+      <li><strong>Levels:</strong> Beginner → Intermediate → Advanced → Expert → Master.</li>
+      <li><strong>Stats:</strong> wins, losses and draws are saved to your account.</li>
+      <li><strong>Leaderboard:</strong> the top players by rating are public.</li>
+    </ul>
+    <p>The computer opponent plays stronger as your rating rises.</p>
+  </div>
+  <div id="panel-online" class="panel">
+    <h2>Online Play</h2>
+    <ol>
+      <li>Register or log in.</li>
+      <li>Click <strong>Play Online</strong>.</li>
+      <li>You are matched with a player near your level.</li>
+      <li>Play in real time. Send messages to your opponent, one online player, or everyone.</li>
+    </ol>
+    <p>To test, open two browsers with two different accounts.</p>
+  </div>
+  <div id="panel-leaderboard" class="panel">
+    <h2>Leaderboard</h2>
+    <ul class="leaderboard" id="leaderboard-list"><li>Loading…</li></ul>
+  </div>
+</div>
+
+<footer>
+  Gebeta (ገበጣ) · Software by <strong>Gizachew Hatau</strong> ·
+  <a href="https://github.com/GizachewL/gebeta">GitHub</a>
+</footer>
+
+<div class="modal-overlay" id="auth-modal">
+  <form class="modal" id="auth-form">
+    <h2 id="auth-title">Log in</h2>
+    <label for="auth-user">Username</label>
+    <input id="auth-user" autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers, _" required>
+    <label for="auth-pass">Password</label>
+    <input id="auth-pass" type="password" autocomplete="current-password" required>
+    <div id="reg-fields" hidden>
+      <label for="auth-email" id="email-label"></label>
+      <input id="auth-email" type="email" autocomplete="email" maxlength="100" disabled required>
+      <label for="auth-gender" id="gender-label"></label>
+      <select id="auth-gender" disabled required><option value=""></option><option value="female"></option><option value="male"></option></select>
+    </div>
+    <div class="err" id="auth-err"></div>
+    <div class="actions">
+      <button class="btn" type="submit">Continue</button>
+      <button class="btn secondary" type="button" id="btn-toggle">Register instead</button>
+      <button class="btn secondary" type="button" id="btn-close-auth">Close</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-overlay" id="inbox-modal">
+  <div class="modal">
+    <h2 id="inbox-title"></h2>
+    <ul class="scroll-list" id="inbox-list"></ul>
+    <div class="actions"><button class="btn" id="btn-close-inbox"></button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="challenge-modal">
+  <div class="modal">
+    <h2 id="challenge-title"></h2>
+    <p id="challenge-text"></p>
+    <div class="actions"><button class="btn online" id="btn-accept"></button><button class="btn secondary" id="btn-decline"></button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="puzzle-modal">
+  <div class="modal">
+    <h2 id="puzzle-title"></h2>
+    <p id="puzzle-task"></p>
+    <div class="puzzle-grid" id="puzzle-grid"></div>
+    <p id="puzzle-result" role="status"></p>
+    <div class="actions"><button class="btn secondary" id="btn-close-puzzle"></button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reward-modal">
+  <div class="modal">
+    <h2 id="reward-title"></h2>
+    <div id="reward-body"></div>
+    <div class="actions"><button class="btn" id="btn-close-reward">Continue</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* SERVER ADDRESS
+   Leave empty when this file is served by your own server (e.g. on Render).
+   To open the downloaded file directly and still play online, put your full
+   address here, e.g. 'https://your-app.onrender.com' (the server must allow CORS). */
+const SERVER_URL = '';
+
+const HAS_SERVER = SERVER_URL !== '' || location.protocol.startsWith('http');
+const TOKEN_KEY = 'gebeta_token';
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const store = {
+  get(){ try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
+  set(v){ try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} }
+};
+
+let token = store.get(), me = null, socket = null;
+let board = [], storeA = 0, storeB = 0, activePlayer = 'A';
+let isAnimating = false, gameOver = false, vsAI = false, aiThinking = false;
+let quietTurns = 0, gameStart = 0, gameId = 0;
+let mode = 'local', myColor = null, roomId = null, searching = false, authIsRegister = false;
+
+/* ---------- Languages: [English, Amharic, Afaan Oromoo] ---------- */
+const LANGS = ['en','am','om'];
+let lang = 'en';
+try { const l = localStorage.getItem('gebeta_lang'); if (LANGS.includes(l)) lang = l; } catch {}
+const T = {
+title:['Gebeta | Ethiopian Strategy Game','ገበጣ | የኢትዮጵያ የስልት ጨዋታ','Gabata | Tapha Tooftaa Itoophiyaa'],
+game:['Gebeta','ገበጣ','Gabata'],
+subtitle:['Traditional Ethiopian Strategy Game · Online · Skill Rewards','ባህላዊ የኢትዮጵያ የስልት ጨዋታ · ኦንላይን · የችሎታ ሽልማት','Tapha Tooftaa Aadaa Itoophiyaa · Toora irraa · Badhaasa Dandeettii'],
+by:['Software by','ሶፍትዌሩን የሠራው','Sooftiweerii kan hojjete'],
+guest:['Guest','እንግዳ','Keessummaa'],
+online:['Online: {0}','ኦንላይን፦ {0}','Toora irra: {0}'],
+login:['Log in / Register','ግባ / ተመዝገብ','Seeni / Galmaa’i'],
+logout:['Log out','ውጣ','Ba’i'],
+newGame:['New Local Game','አዲስ ጨዋታ','Tapha Haaraa'],
+mode2:['Mode: 2 Players','ሁነታ፦ 2 ተጫዋቾች','Haala: Taphattoota 2'],
+modeAI:['Mode: vs AI','ሁነታ፦ ከኮምፒውተር ጋር','Haala: Kompiitara waliin'],
+play:['Play Online','ኦንላይን ተጫወት','Toora irratti Taphadhu'],
+cancel:['Cancel Search','ፍለጋውን ሰርዝ','Barbaacha Dhiisi'],
+how:['How to Play','አጨዋወት','Akkaataa Taphaa'],
+voiceOn:['Voice: On','ድምፅ፦ በርቷል','Sagalee: Banaa'],
+voiceOff:['Voice: Off','ድምፅ፦ ጠፍቷል','Sagalee: Cufaa'],
+voiceNone:['Voice not supported','ድምፅ አይደገፍም','Sagaleen hin deeggaramu'],
+voiceTest:['Voice on','ድምፅ በርቷል','Sagaleen banameera'],
+players:['Players online','ኦንላይን ያሉ ተጫዋቾች','Taphattoota toora irra jiran'],
+loginSee:['Log in to see players','ተጫዋቾችን ለማየት ግባ','Taphattoota arguuf seeni'],
+noOthers:['No other players online','ኦንላይን ሌላ ተጫዋች የለም','Taphataan biraa toora irra hin jiru'],
+chat:['Game chat','የጨዋታ መልዕክት','Haasawa taphaa'],
+chatEmpty:['Messages appear here','መልዕክቶች እዚህ ይታያሉ','Ergaawwan asitti mul’atu'],
+to:['To','ለ','Gara'],
+opp:['My opponent','ተጋጣሚዬ','Dorgomaa koo'],
+all:['Everyone online','ኦንላይን ላሉ ሁሉ','Nama toora irra jiru hunda'],
+offline:['offline','ኦፍላይን','toora irra hin jiru'],
+msg:['Message…','መልዕክት…','Ergaa…'],
+send:['Send','ላክ','Ergi'],
+about:['About','ስለ ጨዋታው','Waa’ee'],
+rules:['Rules','ሕጎች','Seerota'],
+rewards:['Rewards','ሽልማቶች','Badhaasa'],
+onlineTab:['Online','ኦንላይን','Toora irraa'],
+board:['Leaderboard','የደረጃ ሰንጠረዥ','Gabatee Sadarkaa'],
+loading:['Loading…','በመጫን ላይ…','Fe’aa jira…'],
+logTitle:['Log in','ግባ','Seeni'],
+regTitle:['Create account','መለያ ፍጠር','Herrega uumi'],
+user:['Username','የተጠቃሚ ስም','Maqaa fayyadamaa'],
+userHint:['3–20 letters, numbers, _','ከ3–20 የላቲን ፊደላት፣ ቁጥሮች፣ _','Qubee, lakkoofsa, _ (3–20)'],
+pass:['Password','የይለፍ ቃል','Jecha iccitii'],
+cont:['Continue','ቀጥል','Itti fufi'],
+regBtn:['Register instead','አዲስ ተመዝገብ','Haaraa galmaa’i'],
+logBtn:['Log in instead','ወደ መግቢያ ተመለስ','Gara seensaatti deebi’i'],
+close:['Close','ዝጋ','Cufi'],
+language:['Language','ቋንቋ','Afaan'],
+player:['Player {0}','ተጫዋች {0}','Taphataa {0}'],
+computer:['Computer','ኮምፒውተር','Kompiitara'],
+mood:['Mood: {0}','ስሜት፦ {0}','Miira: {0}'],
+calm:['Calm','የተረጋጋ','Tasgabbaa’aa'],
+thinking:['Thinking','እያሰበ','Yaadaa jira'],
+happy:['Happy','ደስተኛ','Gammadaa'],
+sad:['Upset','የተከፋ','Aaraa'],
+worried:['Worried','የተጨነቀ','Yaadda’aa'],
+won:['Winner!','አሸናፊ!','Mo’ataa!'],
+lost:['Disappointed','ያዘነ','Gaddaa'],
+Beginner:['Beginner','ጀማሪ','Jalqabaa'],
+Intermediate:['Intermediate','መካከለኛ','Giddu-galeessa'],
+Advanced:['Advanced','ከፍተኛ','Olaanaa'],
+Expert:['Expert','ባለሙያ','Ogeessa'],
+Master:['Master','ሊቅ','Abbaa Ogummaa'],
+next:['Next level: {0} — wins {1}/{2}, rating {3}/{4}','ቀጣይ ደረጃ፦ {0} — ድል {1}/{2}፣ ነጥብ {3}/{4}','Sadarkaa itti aanu: {0} — mo’icha {1}/{2}, qabxii {3}/{4}'],
+top:['You have reached the highest level','ከፍተኛው ደረጃ ላይ ደርሰሃል','Sadarkaa olaanaa irra geesseetta'],
+guestLevel:['Level: Beginner. Log in and win online games to level up.','ደረጃ፦ ጀማሪ። ደረጃ ለማሳደግ ገብተህ ኦንላይን አሸንፍ።','Sadarkaa: Jalqabaa. Sadarkaa guddisuuf seeniitii toora irratti mo’adhu.'],
+turn:["Player {0}'s Turn",'የተጫዋች {0} ተራ','Dabaree Taphataa {0}'],
+yourTurn:['Your turn (Player {0})','ተራው ያንተ ነው (ተጫዋች {0})','Dabareen kee (Taphataa {0})'],
+oppTurn:["Opponent's turn (Player {0})",'የተጋጣሚ ተራ (ተጫዋች {0})','Dabaree dorgomaa (Taphataa {0})'],
+aiThink:['Computer is thinking…','ኮምፒውተሩ እያሰበ ነው…','Kompiitarri yaadaa jira…'],
+connecting:['Connecting…','በመገናኘት ላይ…','Wal qunnamaa jira…'],
+retry:['Cannot reach the server. Retrying…','ሰርቨሩን ማግኘት አልተቻለም። እንደገና በመሞከር ላይ…','Sarvarii qunnamuun hin danda’amne. Irra deebi’amaa jira…'],
+searching:['Searching for an opponent near your level…','በደረጃህ ተጋጣሚ በመፈለግ ላይ…','Dorgomaa sadarkaa keetii barbaadaa jira…'],
+matched:['Matched vs {0} — You are Player {1}','ከ{0} ጋር ተገናኝተሃል — አንተ ተጫዋች {1} ነህ','{0} waliin wal argitaniittu — Ati Taphataa {1}'],
+unavailable:['Online play is unavailable. Check your connection and server.','ኦንላይን ጨዋታ አይገኝም። ኢንተርኔትና ሰርቨሩን አረጋግጥ።','Taphni toora irraa hin jiru. Interneetii fi sarvarii mirkaneessi.'],
+needServer:['Online play needs the game server. Open the game from your server address.','ኦንላይን ለመጫወት ጨዋታውን ከሰርቨሩ አድራሻ ክፈት።','Toora irratti taphachuuf tapha kana teessoo sarvarii irraa bani.'],
+youWin:['You win!','አሸነፍክ!','Mo’atteetta!'],
+youLose:['You lose.','ተሸነፍክ።','Mo’atamteetta.'],
+drawBang:['Draw!','አቻ!','Qixa!'],
+draw:['Draw','አቻ','Qixa'],
+victory:['Victory!','ድል!','Injifannoo!'],
+defeat:['Defeat','ሽንፈት','Mo’atamuu'],
+wins:['Player {0} wins!','ተጫዋች {0} አሸነፈ!','Taphataan {0} mo’ate!'],
+rateDraw:['Ratings adjusted for both players.','የሁለቱም ነጥብ ተስተካክሏል።','Qabxiin lamaanii sirreeffameera.'],
+rateWin:['Rating up, plus +15 win bonus','ነጥብህ ጨምሯል፤ +15 የድል ጉርሻ','Qabxiin kee dabaleera; badhaasa mo’ichaa +15'],
+rateLose:['Better luck next game. Rating updated.','በሚቀጥለው ይቅናህ። ነጥብህ ተስተካክሏል።','Yeroo itti aanu carraa gaarii. Qabxiin haaromfameera.'],
+goodGame:['Well played, both sides.','ሁለታችሁም ጥሩ ተጫውታችኋል።','Lamaan keessan iyyuu gaarii taphattaniittu.'],
+score:['Score: A {0} · B {1}','ውጤት፦ A {0} · B {1}','Qabxii: A {0} · B {1}'],
+sayCapture:['{0} captures {1} seeds','{0} {1} ፍሬ ማረከ','{0}n ija {1} fudhate'],
+sayWins:['{0} wins the game!','{0} ጨዋታውን አሸነፈ!','{0}n tapha mo’ate!'],
+sayDraw:['The game is a draw.','ጨዋታው አቻ ወጥቷል።','Taphni qixa ta’eera.'],
+game_:['(game)','(ጨዋታ)','(tapha)'],
+toAll:['(to everyone)','(ለሁሉም)','(hundaaf)'],
+priv:['(private)','(የግል)','(dhuunfaa)'],
+you:['You','አንተ','Ati'],
+everyone:['everyone','ሁሉም','hunda'],
+loginSend:['Log in to send messages.','መልዕክት ለመላክ ግባ።','Ergaa erguuf seeni.'],
+noOpp:['You have no opponent yet. Choose another receiver.','እስካሁን ተጋጣሚ የለህም። ሌላ ተቀባይ ምረጥ።','Ammaaf dorgomaa hin qabdu. Fudhataa biraa filadhu.'],
+oldServer:['Not sent: update server.js on your server.','አልተላከም፦ ሰርቨሩ ላይ server.js አዘምን።','Hin ergamne: sarvarii irratti server.js haaromsi.'],
+notSent:['Not sent: {0}','አልተላከም፦ {0}','Hin ergamne: {0}'],
+noPlayers:['No players yet — be the first!','እስካሁን ተጫዋች የለም — የመጀመሪያው ሁን!','Ammaaf taphataan hin jiru — isa jalqabaa ta’i!'],
+noBoard:['Connect to the server to see the leaderboard','የደረጃ ሰንጠረዡን ለማየት ከሰርቨሩ ጋር ተገናኝ','Gabatee sadarkaa arguuf sarvarii qunnami'],
+failed:['Failed','አልተሳካም','Hin milkoofne'],
+hint:['Hint','ፍንጭ','Gorsa'],
+undo:['Undo','መልስ','Deebisi'],
+noClock:['No clock','ያለ ሰዓት','Sa’aatii malee'],
+minutes:['{0} min each','ለእያንዳንዱ {0} ደቂቃ','Tokko tokkoof daqiiqaa {0}'],
+timeUp:['Player {0} wins on time!','ተጫዋች {0} በሰዓት አሸነፈ!','Taphataan {0} yeroodhaan mo’ate!'],
+moves:['Moves and review','እንቅስቃሴዎችና ግምገማ','Sochii fi qorannoo'],
+noMoves:['No moves yet','እስካሁን እንቅስቃሴ የለም','Ammaaf sochiin hin jiru'],
+move:['Player {0}: pit {1}, captured {2}','ተጫዋች {0}፦ ጉድጓድ {1}፣ ማረከ {2}','Taphataa {0}: boolla {1}, booji’e {2}'],
+review:['Review game','ጨዋታውን ገምግም','Tapha qori'],
+best:['Best move','ምርጥ እንቅስቃሴ','Sochii baay’ee gaarii'],
+good:['Good move','ጥሩ እንቅስቃሴ','Sochii gaarii'],
+mistake:['Mistake — better: pit {0}','ስህተት — የተሻለው፦ ጉድጓድ {0}','Dogoggora — kan caalu: boolla {0}'],
+accuracy:['Accuracy: A {0}% · B {1}%','ትክክለኛነት፦ A {0}% · B {1}%','Sirrummaa: A {0}% · B {1}%'],
+puzzle:['Daily puzzle','የዕለቱ እንቆቅልሽ','Hiibboo guyyaa'],
+task:['You are the bottom row. Which pit captures the most seeds in one turn?','አንተ የታችኛው ረድፍ ነህ። በአንድ ተራ ብዙ ፍሬ የሚማርከው የትኛው ጉድጓድ ነው?','Toora gadii irra jirta. Boolla kamtu dabaree tokkotti ija baay’ee booji’a?'],
+right:['Correct! {0} seeds. Daily streak: {1}','ትክክል! {0} ፍሬ። ተከታታይ ቀናት፦ {1}','Sirrii! Ija {0}. Guyyoota walitti aanan: {1}'],
+wrong:['That captures {0}. Try again.','ይህ {0} ይማርካል። እንደገና ሞክር።','Kun {0} booji’a. Irra deebi’ii yaali.'],
+challenge:['Challenge','ጋብዝ','Affeeri'],
+inviteName:['Friend’s username','የጓደኛ የተጠቃሚ ስም','Maqaa fayyadamaa hiriyyaa'],
+inviteTitle:['Game invitation','የጨዋታ ግብዣ','Afeerraa taphaa'],
+inviteText:['{0} ({1}) invites you to a friendly game.','{0} ({1}) ለወዳጅነት ጨዋታ ጋብዞሃል።','{0} ({1}) tapha michummaatiif si affeereera.'],
+accept:['Accept','ተቀበል','Fudhadhu'],
+decline:['Decline','አልቀበልም','Diddi'],
+withdraw:['Cancel invitation','ግብዣውን ሰርዝ','Afeerraa haqi'],
+invited:['Invitation sent to {0}…','ግብዣ ለ{0} ተልኳል…','Afeerraan {0}f ergameera…'],
+declined:['{0} declined your invitation.','{0} ግብዣህን አልተቀበለም።','{0} afeerraa kee dideera.'],
+expired:['The invitation ended.','ግብዣው አብቅቷል።','Afeerraan xumurameera.'],
+friendly:['Friendly game: rating unchanged.','የወዳጅነት ጨዋታ፦ ነጥብ አይቀየርም።','Tapha michummaa: qabxiin hin jijjiiramu.'],
+leaveAsk:['Leave this online game? It counts as a loss in ranked games.','ይህን ኦንላይን ጨዋታ ትወጣለህ? በደረጃ ጨዋታ እንደ ሽንፈት ይቆጠራል።','Tapha toora irraa kana ni dhiistaa? Tapha sadarkaa keessatti akka mo’atamuutti lakkaa’ama.'],
+sayInvite:['{0} invites you to a game','{0} ለጨዋታ ጋብዞሃል','{0}n taphaaf si affeere'],
+email:['Email','ኢሜይል','Imeelii'],
+gender:['Gender','ጾታ','Saala'],
+choose:['Choose…','ምረጥ…','Filadhu…'],
+female:['Female','ሴት','Dubara'],
+male:['Male','ወንድ','Dhiira'],
+another:['Another player…','ሌላ ተጫዋች…','Taphataa biraa…'],
+typeName:['Player’s username','የተጫዋቹ የተጠቃሚ ስም','Maqaa fayyadamaa taphataa'],
+later:['{0} is offline and will get your message when back online.','{0} አሁን የለም፤ ሲገባ መልዕክትህ ይደርሰዋል።','{0} toora irra hin jiru; yommuu seenu ergaan kee isa gaha.'],
+arrived:['{0} received your message.','{0} መልዕክትህ ደርሶታል።','{0} ergaa kee argateera.'],
+inbox:['New messages ({0})','አዲስ መልዕክቶች ({0})','Ergaawwan haaraa ({0})'],
+sayMessage:['You have a message from {0}','ከ{0} መልዕክት አለህ','{0} irraa ergaa qabda'],
+pit:['Player {0}, pit {1}, seeds: {2}','ተጫዋች {0}፣ ጉድጓድ {1}፣ ፍሬ፦ {2}','Taphataa {0}, boolla {1}, ija: {2}']
+};
+const SERVER_MESSAGES = {
+'Username (min 3) and password (min 4) required':['የተጠቃሚ ስም (ቢያንስ 3) እና የይለፍ ቃል (ቢያንስ 4) ያስፈልጋል','Maqaa (yoo xiqqaate 3) fi jecha iccitii (yoo xiqqaate 4) barbaachisa'],
+'Username: 3-20 letters, numbers, underscore only':['የተጠቃሚ ስም፦ ከ3-20 የላቲን ፊደላት፣ ቁጥሮች ወይም _ ብቻ','Maqaa: qubee, lakkoofsa ykn _ qofa (3-20)'],
+'Username already taken':['ይህ ስም ተይዟል','Maqaan kun qabameera'],
+'Registration failed':['ምዝገባው አልተሳካም','Galmeen hin milkoofne'],
+'Invalid username or password':['የተሳሳተ ስም ወይም የይለፍ ቃል','Maqaa ykn jecha iccitii dogoggoraa'],
+'Login failed':['መግባት አልተሳካም','Seenuun hin milkoofne'],
+'Please log in':['እባክህ ግባ','Maaloo seeni'],
+'Please log in to play online':['ኦንላይን ለመጫወት እባክህ ግባ','Toora irratti taphachuuf maaloo seeni'],
+'Empty message':['ባዶ መልዕክት','Ergaa duwwaa'],
+'Please wait a second':['እባክህ ትንሽ ቆይ','Maaloo xiqqoo eegi'],
+'That player is offline':['ተጫዋቹ ኦንላይን የለም','Taphataan sun toora irra hin jiru'],
+'Not your turn':['ተራህ አይደለም','Dabaree kee miti'],
+'Invalid pit':['የተሳሳተ ጉድጓድ','Boolla dogoggoraa'],
+'Empty pit':['ባዶ ጉድጓድ','Boolla duwwaa'],
+'Enter a valid email':['ትክክለኛ ኢሜይል አስገባ','Imeelii sirrii galchi'],
+'Choose your gender':['ጾታህን ምረጥ','Saala kee filadhu'],
+'Email already registered':['ይህ ኢሜይል ተመዝግቧል','Imeeliin kun galmaa’eera'],
+'No player has that name':['በዚህ ስም ተጫዋች የለም','Maqaa kanaan taphataan hin jiru'],
+'Too many unread messages for this player':['ለዚህ ተጫዋች ያልተነበቡ ብዙ መልዕክቶች አሉ','Taphataa kanaaf ergaawwan hin dubbifamne baay’eetu jiru'],
+'Failed':['አልተሳካም','Hin milkoofne'],
+'You cannot invite yourself':['ራስህን መጋበዝ አትችልም','Ofii kee affeeruu hin dandeessu'],
+'That player is busy':['ተጫዋቹ ሥራ ላይ ነው','Taphataan sun qabameera'],
+'Finish your current game first':['መጀመሪያ የያዝከውን ጨዋታ ጨርስ','Dura tapha jalqabde xumuri'],
+'That invitation has ended':['ግብዣው አብቅቷል','Afeerraan sun xumurameera']
+};
+const t = (key, ...args) => T[key][LANGS.indexOf(lang)].replace(/\{(\d)\}/g, (_, i) => args[i]);
+const serverText = m => (SERVER_MESSAGES[m] && lang !== 'en') ? SERVER_MESSAGES[m][LANGS.indexOf(lang) - 1] : m;
+
+const by = '<strong>Gizachew Hatau</strong>';
+const PANELS = {
+en:{
+about:`<h2>About Gebeta</h2><p><strong>Gebeta</strong> is a traditional Ethiopian count-and-capture board game, played for generations with seeds, pebbles or beans.</p><p>This version has 12 pits with 4 seeds each (48 seeds), multi-lap sowing and capture of fours.</p><p>Software by ${by}.</p>`,
+rules:`<h2>Rules</h2><h3>Setup</h3><ul><li>2 rows of 6 pits and a store for each player. Each pit starts with 4 seeds.</li><li>Player A owns the bottom row and Player B the top row.</li></ul><h3>A turn</h3><ol><li>Pick up all seeds from one of your pits.</li><li>Drop one seed into each following pit, anti-clockwise.</li><li>If the last seed lands in a pit that had seeds, pick them all up and continue.</li><li>The turn ends when the last seed lands in an empty pit.</li></ol><h3>Capturing fours</h3><ul><li>A pit that reaches 4 while you still hold seeds goes to the owner of that row.</li><li>If your last seed makes a four, you capture it and your turn ends.</li></ul><h3>End of game</h3><ul><li>The game ends as soon as a player has no seeds to play on their turn. Remaining seeds go to the owner of their row.</li><li>In local games, 100 turns with no capture also ends the game.</li><li>More seeds wins. Equal stores is a draw.</li></ul>`,
+rewards:`<h2>Levels and rewards</h2><p>Every new player starts as a Beginner. To level up you need <strong>both</strong> the online wins and the rating:</p><ul><li>Intermediate: 3 wins, rating 900</li><li>Advanced: 10 wins, rating 1100</li><li>Expert: 25 wins, rating 1300</li><li>Master: 50 wins, rating 1500</li></ul><p>An online win raises your rating and adds a +15 bonus. The computer plays stronger at each level. Games against the computer do not count toward levels.</p>`,
+online:`<h2>Online Play</h2><ol><li>Register or log in.</li><li>Click <strong>Play Online</strong>.</li><li>You are matched with a player near your rating.</li><li>Send messages to your opponent, one online player, or everyone.</li></ol>`},
+am:{
+about:`<h2>ስለ ገበጣ</h2><p><strong>ገበጣ</strong> በፍሬ፣ በጠጠር ወይም በባቄላ ለትውልዶች ሲጫወቱት የኖረ ባህላዊ የኢትዮጵያ የመቁጠርና የመማረክ ጨዋታ ነው።</p><p>በዚህ ዓይነት 12 ጉድጓዶች ሲኖሩ እያንዳንዳቸው 4 ፍሬ ይይዛሉ (48 ፍሬ)፤ አራት የሞላ ይማረካል።</p><p>ሶፍትዌሩን የሠራው ${by}።</p>`,
+rules:`<h2>ሕጎች</h2><h3>አዘገጃጀት</h3><ul><li>እያንዳንዳቸው 6 ጉድጓድ ያላቸው 2 ረድፎችና ለእያንዳንዱ ተጫዋች አንድ ጎተራ። እያንዳንዱ ጉድጓድ በ4 ፍሬ ይጀምራል።</li><li>የታችኛው ረድፍ የተጫዋች A፣ የላይኛው የተጫዋች B ነው።</li></ul><h3>ተራ</h3><ol><li>ከራስህ አንድ ጉድጓድ ያሉትን ፍሬዎች ሁሉ አንሳ።</li><li>በሰዓት ተቃራኒ አቅጣጫ በየጉድጓዱ አንድ አንድ ፍሬ ጣል።</li><li>የመጨረሻው ፍሬ ፍሬ ያለበት ጉድጓድ ከወደቀ ሁሉንም አንስተህ ቀጥል።</li><li>የመጨረሻው ፍሬ ባዶ ጉድጓድ ሲወድቅ ተራህ ያበቃል።</li></ol><h3>አራት መማረክ</h3><ul><li>ፍሬ በእጅህ እያለ 4 የሞላ ጉድጓድ ለረድፉ ባለቤት ይሆናል።</li><li>የመጨረሻው ፍሬህ 4 ከሞላ አንተ ትማርካለህ፤ ተራህም ያበቃል።</li></ul><h3>የጨዋታ መጨረሻ</h3><ul><li>አንድ ተጫዋች በተራው የሚጫወትበት ፍሬ ከሌለው ጨዋታው ወዲያውኑ ያበቃል። የቀሩት ፍሬዎች ለረድፋቸው ባለቤት ይሆናሉ።</li><li>በአካባቢ ጨዋታ 100 ተራ ያለ ምርኮ ካለፈም ያበቃል።</li><li>ብዙ ፍሬ ያለው ያሸንፋል። እኩል ከሆነ አቻ ነው።</li></ul>`,
+rewards:`<h2>ደረጃዎችና ሽልማቶች</h2><p>አዲስ ተጫዋች ሁሉ ከጀማሪ ይጀምራል። ደረጃ ለማሳደግ የኦንላይን ድልም ነጥብም <strong>ሁለቱም</strong> ያስፈልጋሉ፦</p><ul><li>መካከለኛ፦ 3 ድል፣ 900 ነጥብ</li><li>ከፍተኛ፦ 10 ድል፣ 1100 ነጥብ</li><li>ባለሙያ፦ 25 ድል፣ 1300 ነጥብ</li><li>ሊቅ፦ 50 ድል፣ 1500 ነጥብ</li></ul><p>የኦንላይን ድል ነጥብ ይጨምራል፤ +15 ጉርሻም አለው። ደረጃህ ሲጨምር ኮምፒውተሩ ጠንክሮ ይጫወታል። ከኮምፒውተር ጋር የሚደረግ ጨዋታ ለደረጃ አይቆጠርም።</p>`,
+online:`<h2>ኦንላይን ጨዋታ</h2><ol><li>ተመዝገብ ወይም ግባ።</li><li><strong>ኦንላይን ተጫወት</strong> የሚለውን ጫን።</li><li>ነጥቡ ካንተ ጋር ከሚቀራረብ ተጫዋች ጋር ትገናኛለህ።</li><li>ለተጋጣሚህ፣ ለአንድ ተጫዋች ወይም ለሁሉም መልዕክት ላክ።</li></ol>`},
+om:{
+about:`<h2>Waa’ee Gabataa</h2><p><strong>Gabatni</strong> tapha aadaa Itoophiyaa kan lakkaa’uu fi booji’uu ti. Dhaloota dheeraaf ija mukaa, dhagaa xixiqqaa ykn baaqelaan taphatamaa tureera.</p><p>Asitti boolla 12 kan tokkoon tokkoon isaa ija 4 qabu (ija 48) jira; boolli afur guute ni booji’ama.</p><p>Sooftiweerii kan hojjete ${by}.</p>`,
+rules:`<h2>Seerota</h2><h3>Qophii</h3><ul><li>Toora 2 boolla 6 qaban fi taphataa hundaaf kuusaa tokko. Boolli hundi ija 4n jalqaba.</li><li>Toorri gadii kan Taphataa A, inni olii kan Taphataa B ti.</li></ul><h3>Dabaree</h3><ol><li>Boolla kee keessaa tokko irraa ija hunda fuudhi.</li><li>Kallattii faallaa sa’aatiitiin boolla hunda keessa ija tokko tokko buusi.</li><li>Iji dhumaa boolla ija qabu keessa yoo bu’e, hunda fuudhiitii itti fufi.</li><li>Iji dhumaa boolla duwwaa keessa yoo bu’e dabareen kee xumurama.</li></ol><h3>Afur booji’uu</h3><ul><li>Utuu iji harka kee jiruu boolli 4 guute abbaa toora sanaaf ta’a.</li><li>Iji kee dhumaa afur yoo guute, ati booji’atta; dabareen kees ni xumurama.</li></ul><h3>Xumura taphaa</h3><ul><li>Taphataan tokko dabaree isaatti ija taphatu yoo dhabe taphni battaluma sana xumurama. Iji hafe abbaa toora isaatiif ta’a.</li><li>Tapha naannoo keessatti, dabareen 100 booji’aa malee yoo darbes ni xumurama.</li><li>Kan ija baay’ee qabu mo’ata. Yoo wal qixxaate qixa.</li></ul>`,
+rewards:`<h2>Sadarkaa fi badhaasa</h2><p>Taphataan haaraan hundi Jalqabaa irraa eegala. Sadarkaa guddisuuf mo’ichi toora irraa fi qabxiin <strong>lamaanuu</strong> barbaachisu:</p><ul><li>Giddu-galeessa: mo’icha 3, qabxii 900</li><li>Olaanaa: mo’icha 10, qabxii 1100</li><li>Ogeessa: mo’icha 25, qabxii 1300</li><li>Abbaa Ogummaa: mo’icha 50, qabxii 1500</li></ul><p>Mo’ichi toora irraa qabxii kee dabala, badhaasa +15s ni qaba. Sadarkaan kee yommuu guddatu kompiitarri cimee taphata. Taphni kompiitara waliin taasifamu sadarkaaf hin lakkaa’amu.</p>`,
+online:`<h2>Tapha toora irraa</h2><ol><li>Galmaa’i ykn seeni.</li><li><strong>Toora irratti Taphadhu</strong> cuqaasi.</li><li>Taphataa qabxiin isaa kan keetti dhihaatu waliin wal argita.</li><li>Dorgomaa keetti, taphataa tokkotti ykn hundatti ergaa ergi.</li></ol>`}
+};
+
+function applyLanguage(){
+  document.documentElement.lang = lang; document.title = t('title'); $('lang').value = lang;
+  const set = (sel, key) => { document.querySelector(sel).textContent = t(key); };
+  set('h1','game'); set('.subtitle','subtitle');
+  set('#btn-auth','login'); set('#btn-logout','logout'); set('#btn-new','newGame'); set('#btn-mode', vsAI ? 'modeAI' : 'mode2');
+  set('#btn-online','play'); set('#btn-cancel','cancel'); set('#btn-how','how'); set('#btn-send','send');
+  set('.layout .side-panel:first-child h3','players'); set('.layout .side-panel:last-child h3','chat');
+  set('.tab[data-tab=about]','about'); set('.tab[data-tab=rules]','rules'); set('.tab[data-tab=rewards]','rewards');
+  set('.tab[data-tab=online]','onlineTab'); set('.tab[data-tab=leaderboard]','board'); set('#panel-leaderboard h2','board');
+  set('label[for=auth-user]','user'); set('label[for=auth-pass]','pass');
+  set('#btn-close-auth','close'); set('#btn-close-reward','cont');
+  $('auth-user').placeholder = t('userHint'); $('chat-input').placeholder = t('msg');
+  $('chat-to').previousSibling.textContent = t('to') + ' ';
+  $('chat-to').options[0].text = t('opp'); $('chat-to').options[1].text = t('all'); $('chat-to').options[2].text = t('another');
+  $('chat-name').placeholder = t('typeName'); set('#btn-close-inbox','close');
+  if ($('chat-empty')) $('chat-empty').textContent = t('chatEmpty');
+  document.querySelector('.credit').innerHTML = t('by') + ' ' + by;
+  document.querySelector('footer').innerHTML = t('game') + ' · ' + t('by') + ' ' + by + ' · <a href="https://github.com/GizachewL/gebeta">GitHub</a>';
+  for (const name in PANELS[lang]) $('panel-' + name).innerHTML = PANELS[lang][name];
+  set('#btn-hint','hint'); set('#btn-undo','undo'); set('#btn-review','review'); set('#moves-title','moves');
+  set('#btn-puzzle','puzzle'); set('#puzzle-title','puzzle'); set('#puzzle-task','task'); set('#btn-close-puzzle','close');
+  $('puzzle-result').textContent = '';
+  [...$('clock-select').options].forEach(o => o.text = o.value === '0' ? t('noClock') : t('minutes', o.value));
+  set('#btn-invite','challenge'); set('#btn-withdraw','withdraw'); set('#challenge-title','inviteTitle');
+  set('#btn-accept','accept'); set('#btn-decline','decline'); $('invite-name').placeholder = t('inviteName');
+  drawInviteText(); showInvite(inviteNote);
+  setAuthLabels(); voiceLabel(); setOnline(lastOnline); updateUserUI(); updateUI(); drawStatus(); loadLeaderboard();
+}
+
+/* ---------- Avatars, moods and voice ---------- */
+// colour, dots, online wins needed, rating needed (keep in step with server.js)
+const LEVELS = {Beginner:['#27ae60',0,0,0], Intermediate:['#2980b9',1,3,900], Advanced:['#8e44ad',2,10,1100], Expert:['#d35400',3,25,1300], Master:['#b7950b',4,50,1500]};
+const LEVEL_NAMES = Object.keys(LEVELS);
+const levelFor = (rating, wins) => LEVEL_NAMES.filter(n => wins >= LEVELS[n][2] && rating >= LEVELS[n][3]).pop() || 'Beginner';
+const myLevel = () => me ? levelFor(me.rating, me.wins || 0) : 'Beginner';
+let flash = {A:null, B:null}, opponent = null;
+let history = [], undoStack = [], reviewed = false, forced = null, clockMin = 0, clocks = {A:0, B:0}, lastTick = 0;
+let voiceOn = true;
+try { voiceOn = localStorage.getItem('gebeta_voice') !== 'off'; } catch {}
+
+function avatarSVG(level, mood){
+  const [color, stars] = LEVELS[level] || LEVELS.Intermediate;
+  const good = mood === 'happy' || mood === 'won', bad = mood === 'sad' || mood === 'lost';
+  const mouth = good ? '<path d="M33 66 Q50 86 67 66 Z" fill="#7b241c"/>'
+    : bad ? '<path d="M36 76 Q50 62 64 76"/>'
+    : mood === 'worried' ? '<path d="M36 72 q7 -6 14 0 t14 0"/>'
+    : mood === 'thinking' ? '<path d="M40 72 L60 68"/>' : '<path d="M38 69 Q50 77 62 69"/>';
+  const brows = bad || mood === 'worried' ? '<path d="M31 43 L43 37 M57 37 L69 43"/>'
+    : mood === 'thinking' ? '<path d="M31 40 L43 40 M57 37 L69 33"/>' : '<path d="M31 39 Q37 35 43 39 M57 39 Q63 35 69 39"/>';
+  const dy = mood === 'thinking' ? -2 : 0;
+  let badge = '';
+  for (let i = 0; i < stars; i++) badge += '<circle cx="' + (50 + (i - (stars - 1) / 2) * 11) + '" cy="21" r="4" fill="#fff" stroke="none"/>';
+  if (level === 'Master') badge += '<path d="M31 13 L34 0 L42 8 L50 -3 L58 8 L66 0 L69 13 Z" fill="#f1c40f" stroke="#9a7b0a" stroke-width="2"/>';
+  return '<svg viewBox="0 -6 100 106" role="img" aria-label="' + t(level) + ', ' + t(mood) + '">' +
+    '<circle cx="50" cy="52" r="45" fill="#c68642" stroke="' + color + '" stroke-width="6"/>' +
+    '<path d="M13 33 Q50 -2 87 33 Q50 18 13 33 Z" fill="' + color + '"/>' +
+    '<g fill="none" stroke="#2c1810" stroke-width="4" stroke-linecap="round">' + brows + mouth + '</g>' +
+    '<g fill="#2c1810"><circle cx="37" cy="' + (51 + dy) + '" r="5"/><circle cx="63" cy="' + (51 + dy) + '" r="5"/></g>' +
+    (mood === 'sad' || mood === 'lost' ? '<path d="M66 58 q6 10 0 12 q-6 -2 0 -12z" fill="#5dade2"/>' : '') +
+    badge + '</svg>';
+}
+function playerFor(p){
+  const mine = me ? {name: me.username, level: myLevel(), rating: me.rating} : null;
+  const guest = () => ({name: t('player', p), level:'Beginner', rating:null});
+  if (mode === 'online' && roomId) return (p === myColor ? mine : opponent) || guest();
+  if (p === 'A') return mine || guest();
+  if (vsAI) return {name: t('computer'), level: myLevel(), rating: null};
+  return guest();
+}
+function moodOf(p){
+  if (gameOver && forced) return forced === p ? 'won' : 'lost';
+  if (gameOver) { const mine = p === 'A' ? storeA : storeB;
+    const other = p === 'A' ? storeB : storeA;
+    return mine > other ? 'won' : mine < other ? 'lost' : 'calm'; }
+  if (flash[p]) return flash[p];
+  if (range(p).reduce((n, i) => n + (board[i] || 0), 0) <= 4) return 'worried';
+  return activePlayer === p && !searching ? 'thinking' : 'calm';
+}
+function drawPlayers(){
+  ['A','B'].forEach(p => {
+    const who = playerFor(p), mood = moodOf(p), key = who.level + mood + lang, el = $('avatar-' + p);
+    if (el.dataset.key !== key) { el.dataset.key = key; el.className = 'avatar mood-' + mood; el.innerHTML = avatarSVG(who.level, mood); }
+    const info = $('info-' + p); info.textContent = '';
+    const name = document.createElement('strong'); name.textContent = who.name;
+    const lv = document.createElement('div'); lv.textContent = t(who.level) + (who.rating ? ' (' + who.rating + ')' : '');
+    const m = document.createElement('div'); m.textContent = t('mood', t(mood));
+    info.append(name, lv, m);
+    if (clockMin && mode === 'local') { const c = document.createElement('div'); c.className = 'clock'; c.textContent = timeText(p); info.append(c); }
+    $('player-' + p).classList.toggle('active', !gameOver && activePlayer === p);
+  });
+}
+// Uses a voice for the chosen language if the device has one, otherwise English
+function speak(key, mood, ...args){
+  if (!voiceOn || !window.speechSynthesis) return;
+  const voice = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang));
+  const i = voice ? LANGS.indexOf(lang) : 0;
+  const u = new SpeechSynthesisUtterance(T[key][i].replace(/\{(\d)\}/g, (_, n) => args[n]));
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-US';
+  u.pitch = mood === 'happy' ? 1.4 : 1;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function react(gainA, gainB){
+  if (!gainA && !gainB) { flash = {A:null, B:null}; return; }
+  flash = {A: gainA > gainB ? 'happy' : gainB > gainA ? 'sad' : null,
+           B: gainB > gainA ? 'happy' : gainA > gainB ? 'sad' : null};
+  if (gainA !== gainB) speak('sayCapture', 'happy', playerFor(gainA > gainB ? 'A' : 'B').name, Math.max(gainA, gainB));
+}
+function announceEnd(){
+  const p = forced || (storeA > storeB ? 'A' : storeB > storeA ? 'B' : null);
+  if (p) speak('sayWins', 'happy', playerFor(p).name); else speak('sayDraw', 'calm');
+}
+function voiceLabel(){ $('btn-voice').textContent = t(!window.speechSynthesis ? 'voiceNone' : voiceOn ? 'voiceOn' : 'voiceOff'); }
+
+/* ---------- Server API ---------- */
+async function api(path, opts = {}){
+  if (!HAS_SERVER) throw new Error('No server: set SERVER_URL in this file');
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(SERVER_URL + path, {...opts, headers});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || r.statusText); e.status = r.status; throw e; }
+  return data;
+}
+
+async function refreshMe(){
+  if (token) {
+    try { me = (await api('/api/me')).user; }
+    catch (e) { me = null; if (e.status === 401 || e.status === 403) { token = null; store.set(null); } }
+  } else me = null;
+  updateUserUI();
+}
+
+function updateUserUI(){
+  if (board.length) drawPlayers();
+  $('user-chip').textContent = me
+    ? me.username + ' · ' + t(myLevel()) + ' (' + me.rating + ') · W' + (me.wins || 0) + '/L' + (me.losses || 0)
+    : t('guest');
+  const next = LEVEL_NAMES[LEVEL_NAMES.indexOf(myLevel()) + 1];
+  $('level-box').textContent = !me ? t('guestLevel') : !next ? t('top')
+    : t('next', t(next), Math.min(me.wins || 0, LEVELS[next][2]), LEVELS[next][2], me.rating, LEVELS[next][3]);
+  $('btn-auth').style.display = me ? 'none' : '';
+  $('btn-logout').style.display = me ? '' : 'none';
+}
+
+/* ---------- Accounts ---------- */
+function openAuth(){
+  authIsRegister = false; setAuthLabels();
+  $('auth-modal').classList.add('show');
+}
+function closeAuth(){ $('auth-modal').classList.remove('show'); }
+// email and gender show only when registering; disabled fields are not required
+function setAuthLabels(){
+  const reg = authIsRegister;
+  $('auth-title').textContent = t(reg ? 'regTitle' : 'logTitle');
+  $('btn-toggle').textContent = t(reg ? 'logBtn' : 'regBtn');
+  $('auth-form').querySelector('[type=submit]').textContent = t('cont');
+  $('reg-fields').hidden = !reg; $('auth-email').disabled = $('auth-gender').disabled = !reg;
+  $('email-label').textContent = t('email'); $('gender-label').textContent = t('gender');
+  ['choose','female','male'].forEach((k, i) => $('auth-gender').options[i].text = t(k));
+  $('auth-err').textContent = '';
+}
+async function submitAuth(ev){
+  ev.preventDefault();
+  $('auth-err').textContent = '';
+  const button = $('auth-form').querySelector('[type=submit]');
+  const post = (path, body) => api(path, {method:'POST', body: JSON.stringify(body)});
+  button.disabled = true;
+  try {
+    const body = {username: $('auth-user').value.trim(), password: $('auth-pass').value};
+    if (authIsRegister) Object.assign(body, {email: $('auth-email').value.trim(), gender: $('auth-gender').value});
+    const data = await post(authIsRegister ? '/api/register' : '/api/login', body);
+    token = data.token; store.set(token); me = data.user;
+    $('auth-pass').value = '';
+    updateUserUI(); closeAuth(); connectSocket();
+  } catch (e) { $('auth-err').textContent = serverText(e.message) || t('failed'); }
+  finally { button.disabled = false; }
+}
+function logout(){
+  if (socket) { socket.disconnect(); socket = null; }
+  endOutgoing(); closeIncoming();
+  token = null; me = null; store.set(null);
+  updateUserUI(); setOnline({count:0, users:[]});
+  if (mode === 'online') newLocalGame();
+}
+
+/* ---------- Online play ---------- */
+let ioLoading = null;
+function loadScript(src){
+  return new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); fail(); };
+    document.head.appendChild(s);
+  });
+}
+function loadSocketIO(){
+  if (window.io) return Promise.resolve();
+  if (!ioLoading) ioLoading = loadScript(SERVER_URL + '/socket.io/socket.io.js')
+    .catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js'))
+    .catch(e => { ioLoading = null; throw e; });
+  return ioLoading;
+}
+
+let lastStatus = null;
+function setStatus(text, cls){ lastStatus = {text, cls}; drawStatus(); }
+function drawStatus(){
+  if (!lastStatus) return;
+  $('status').textContent = lastStatus.text();
+  $('status').className = 'status-panel' + (lastStatus.cls ? ' ' + lastStatus.cls : '');
+}
+function setSearching(on){
+  searching = on;
+  $('btn-cancel').style.display = on ? '' : 'none';
+  $('btn-online').disabled = on;
+}
+let lastOnline = {count:0, users:null};
+function setOnline(d){
+  lastOnline = d;
+  const users = d.users || [];
+  fillRecipients(users);
+  $('online-chip').textContent = t('online', d.count || 0);
+  const ul = $('online-list'); ul.textContent = '';
+  if (!users.length) addItem(ul, t(d.users ? 'noOthers' : 'loginSee'));
+  users.forEach(u => {
+    const li = addItem(ul, u.username + ' · ' + t(LEVELS[u.level] ? u.level : 'Beginner') + ' (' + u.rating + ') ');
+    if (!me || u.username === me.username) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn online';
+    b.textContent = t('challenge'); b.onclick = () => sendChallenge(u.username); li.appendChild(b);
+  });
+  ul.scrollTop = 0;
+}
+function addItem(ul, text){
+  const li = document.createElement('li'); li.textContent = text; ul.appendChild(li);
+  ul.scrollTop = ul.scrollHeight;
+  return li;
+}
+
+async function connectSocket(){
+  if (!token || !HAS_SERVER) return false;
+  if (socket) return true;
+  try { await loadSocketIO(); } catch { return false; }
+  if (socket) return true;
+  socket = window.io(SERVER_URL || window.location.origin, {auth:{token}, transports:['polling','websocket']});
+  socket.on('connect', () => {
+    socket.emit('hello');
+    if (searching) socket.emit('find_match');
+  });
+  socket.on('connect_error', () => { if (searching) setStatus(() => t('retry'), 'status-queue'); });
+  socket.on('online_users', setOnline);
+  socket.on('challenge_received', c => {
+    incoming = c; drawInviteText(); $('challenge-modal').classList.add('show');
+    speak('sayInvite', 'happy', c.from);
+  });
+  socket.on('challenge_ended', c => {
+    if (incoming && incoming.from === c.name) closeIncoming();
+    if (outgoing === c.name) endOutgoing(() => t(c.declined ? 'declined' : 'expired', c.name));
+  });
+  socket.on('queue_status', s => {
+    if (s.inQueue) {
+      setSearching(true);
+      setStatus(() => t('searching'), 'status-queue');
+    } else setSearching(false);
+  });
+  socket.on('match_found', m => {
+    gameId++; setSearching(false); endOutgoing(); closeIncoming();
+    mode = 'online'; roomId = m.roomId; myColor = m.yourColor;
+    gameOver = false; isAnimating = false; aiThinking = false;
+    opponent = {name: m.opponent.username, level: m.opponent.level, rating: m.opponent.rating};
+    flash = {A:null, B:null}; storeA = 0; storeB = 0; history = []; undoStack = []; forced = null;
+    updateUI();
+    setStatus(() => t('matched', m.opponent.username, m.yourColor));
+  });
+  socket.on('game_state', gs => {
+    if (mode !== 'online') return;
+    if (gs.storeA !== storeA || gs.storeB !== storeB || gs.turn !== activePlayer) react(Math.max(0, gs.storeA - storeA), Math.max(0, gs.storeB - storeB));
+    board = gs.board.slice(); storeA = gs.storeA; storeB = gs.storeB;
+    activePlayer = gs.turn; gameOver = gs.status === 'finished';
+    updateUI();
+  });
+  socket.on('game_over', r => {
+    if (mode !== 'online') return;
+    gameOver = true; storeA = r.storeA; storeB = r.storeB; updateUI(); announceEnd();
+    const draw = r.winner === 'draw', won = r.winner === myColor;
+    setStatus(() => t(draw ? 'drawBang' : won ? 'youWin' : 'youLose') + ' (' + r.storeA + ' – ' + r.storeB + ')', 'status-reward');
+    showReward(t(draw ? 'draw' : won ? 'victory' : 'defeat'), t(r.rated === false ? 'friendly' : draw ? 'rateDraw' : won ? 'rateWin' : 'rateLose'), r.storeA, r.storeB);
+    refreshMe(); loadLeaderboard();
+  });
+  socket.on('chat', msg => addItem($('chat-log'), msg.from + ' ' + t('game_') + ': ' + msg.text));
+  socket.on('new_messages', (list, missed, ack) => {
+    const open = $('inbox-modal').classList.contains('show'), ul = $('inbox-list');
+    if (!open) ul.textContent = '';
+    list.forEach(m => {
+      const line = m.from + ' (' + new Date(m.at).toLocaleString() + '): ' + m.text;
+      addItem(ul, line); addItem($('chat-log'), m.from + ' ' + t('priv') + ': ' + m.text);
+    });
+    $('inbox-title').textContent = t('inbox', ul.children.length);
+    if (missed) $('inbox-modal').classList.add('show'); // live messages only go to the chat
+    speak('sayMessage', 'happy', list[list.length - 1].from);
+    if (ack) ack();
+  });
+  socket.on('delivered', d => addItem($('chat-log'), t('arrived', d.to)));
+  socket.on('direct_chat', msg => {
+    if (me && msg.from === me.username) return;
+    addItem($('chat-log'), msg.from + ' ' + t(msg.to === '*' ? 'toAll' : 'priv') + ': ' + msg.text);
+  });
+  socket.on('error_msg', m => alert(serverText(m)));
+  return true;
+}
+
+async function findMatch(){
+  if (!HAS_SERVER) { alert(t('needServer')); return; }
+  if (!me) { openAuth(); return; }
+  newLocalGame();
+  mode = 'online'; setSearching(true); updateUI();
+  setStatus(() => t('connecting'), 'status-queue');
+  const already = socket && socket.connected;
+  if (!await connectSocket()) {
+    newLocalGame(); setStatus(() => t('unavailable'));
+    return;
+  }
+  if (already && searching) socket.emit('find_match');
+}
+
+function sendChat(){
+  const input = $('chat-input'), text = input.value.trim();
+  let to = $('chat-to').value;
+  if (to === '?') to = $('chat-name').value.trim();
+  if (!text || ($('chat-to').value === '?' && !to)) return;
+  const note = x => addItem($('chat-log'), x);
+  if (!socket || !socket.connected) return note(t('loginSend'));
+  if (!to) {
+    if (mode !== 'online' || !roomId) return note(t('noOpp'));
+    socket.emit('chat', {roomId, text});
+  } else {
+    socket.timeout(5000).emit('direct_chat', {to, text}, (err, res) => {
+      if (err) return note(t('oldServer'));
+      if (!res.ok) return note(t('notSent', serverText(res.error)));
+      note(t('you') + ' → ' + (to === '*' ? t('everyone') : res.to || to) + ': ' + text);
+      if (res.offline) note(t('later', res.to));
+    });
+  }
+  input.value = '';
+}
+function fillRecipients(users){
+  const sel = $('chat-to'), chosen = sel.value;
+  sel.length = 3;
+  users.filter(u => !me || u.username !== me.username).forEach(u => sel.add(new Option(u.username, u.username)));
+  // never silently redirect a private message to someone else
+  if (chosen && ![...sel.options].some(o => o.value === chosen)) sel.add(new Option(chosen + ' (' + t('offline') + ')', chosen));
+  sel.value = chosen;
+}
+
+/* ---------- Friend challenges ---------- */
+let outgoing = null, incoming = null, inviteNote = null;
+function showInvite(note){
+  inviteNote = note || null;
+  $('invite-status').textContent = note ? note() : '';
+  $('btn-withdraw').style.display = outgoing ? '' : 'none';
+}
+function endOutgoing(note){ outgoing = null; showInvite(note); }
+function closeIncoming(){ incoming = null; $('challenge-modal').classList.remove('show'); }
+const inGame = () => mode === 'online' && !!roomId && !gameOver;
+const mayLeave = () => !inGame() || confirm(t('leaveAsk'));
+function sendChallenge(name){
+  name = name.trim();
+  if (!name) return;
+  if (!me) return openAuth();
+  if (!socket || !socket.connected) return showInvite(() => t('unavailable'));
+  socket.timeout(5000).emit('challenge', {to: name}, (err, res) => {
+    if (err) return showInvite(() => t('oldServer'));
+    if (!res.ok) return showInvite(() => serverText(res.error));
+    outgoing = res.to; showInvite(() => t('invited', res.to));
+  });
+}
+function withdraw(){ if (socket) socket.emit('challenge_cancel'); endOutgoing(); }
+function answer(accept){
+  if (!incoming) return;
+  if (accept && !mayLeave()) return;
+  if (accept && inGame()) socket.emit('leave_game');
+  const from = incoming.from; closeIncoming();
+  socket.timeout(5000).emit('challenge_reply', {from, accept}, (err, res) => {
+    if (!err && !res.ok) showInvite(() => serverText(res.error));
+  });
+}
+function drawInviteText(){
+  if (incoming) $('challenge-text').textContent = t('inviteText', incoming.from, t(LEVELS[incoming.level] ? incoming.level : 'Beginner'));
+}
+
+/* ---------- Game logic ---------- */
+function newLocalGame(){
+  if (inGame() && socket) socket.emit('leave_game');
+  if (searching && socket) socket.emit('cancel_match');
+  setSearching(false);
+  flash = {A:null, B:null}; opponent = null;
+  history = []; undoStack = []; reviewed = false; forced = null; clocks = {A: clockMin * 60, B: clockMin * 60};
+  gameId++; mode = 'local'; roomId = null; myColor = null;
+  board = Array(12).fill(4); storeA = 0; storeB = 0; activePlayer = 'A';
+  isAnimating = false; gameOver = false; aiThinking = false;
+  quietTurns = 0; gameStart = Date.now();
+  updateUI();
+}
+function toggleAI(){
+  vsAI = !vsAI;
+  $('btn-mode').textContent = t(vsAI ? 'modeAI' : 'mode2');
+  newLocalGame();
+}
+const range = p => p === 'A' ? [0,1,2,3,4,5] : [6,7,8,9,10,11];
+const movesFor = (b, p) => range(p).filter(i => b[i] > 0);
+const owner = i => i <= 5 ? 'A' : 'B';
+
+/* Runs one full turn on a copy of the board and returns every step, so the
+   animation and the computer player use exactly the same rules. */
+function playTurn(start, from, mover, record = true){
+  const b = from.slice(), got = {A:0, B:0}, steps = [];
+  const snap = pos => record && steps.push({pos, board: b.slice(), a: got.A, b: got.B});
+  const capture = (pos, who) => { got[who] += 4; b[pos] = 0; snap(pos); };
+  let pos = start, hand = b[pos], dropped = 0;
+  b[pos] = 0; snap(pos);
+  while (true) {
+    while (hand > 0) {
+      pos = (pos + 1) % 12; b[pos]++; hand--; dropped++; snap(pos);
+      if (b[pos] === 4 && hand > 0) capture(pos, owner(pos));
+    }
+    if (b[pos] === 4) { capture(pos, mover); break; }
+    if (b[pos] === 1 || dropped > 500) break; // 500 guards against an endless loop
+    hand = b[pos]; b[pos] = 0; snap(pos);
+  }
+  return {board: b, gainA: got.A, gainB: got.B, steps};
+}
+
+async function executeLocalMove(start){
+  if (mode !== 'local' || isAnimating || gameOver) return;
+  if (!movesFor(board, activePlayer).includes(start)) return;
+  const id = gameId, result = playTurn(start, board, activePlayer), baseA = storeA, baseB = storeB;
+  undoStack.push({board: board.slice(), storeA, storeB, activePlayer, quietTurns});
+  history.push({player: activePlayer, pit: start, before: board.slice(), gain: activePlayer === 'A' ? result.gainA : result.gainB});
+  reviewed = false; isAnimating = true; aiThinking = false;
+  for (const step of result.steps) {
+    board = step.board; storeA = baseA + step.a; storeB = baseB + step.b;
+    updateUI();
+    $('pit-' + step.pos).classList.add('highlight');
+    await sleep(result.steps.length > 60 ? 50 : 110);
+    if (id !== gameId) return; // a new game started during the animation
+  }
+  isAnimating = false;
+  react(result.gainA, result.gainB);
+  quietTurns = (result.gainA || result.gainB) ? 0 : quietTurns + 1;
+  nextTurn();
+}
+
+function nextTurn(){
+  const next = activePlayer === 'A' ? 'B' : 'A';
+  // The game is over at the first turn a player cannot move
+  if (!movesFor(board, next).length || quietTurns >= 100) return endLocal();
+  activePlayer = next;
+  updateUI();
+  maybeAI();
+}
+
+function endLocal(timeWinner = null){
+  forced = timeWinner;
+  for (let i = 0; i < 12; i++) {
+    if (owner(i) === 'A') storeA += board[i]; else storeB += board[i];
+    board[i] = 0;
+  }
+  gameOver = true; isAnimating = false; aiThinking = false;
+  updateUI();
+  const winner = forced || (storeA > storeB ? 'A' : storeB > storeA ? 'B' : 'draw');
+  const title = () => winner === 'draw' ? t('drawBang') : t(forced ? 'timeUp' : 'wins', winner);
+  drawPlayers(); drawMoves(); announceEnd();
+  setStatus(() => title() + ' (' + storeA + ' – ' + storeB + ')', 'status-reward');
+  showReward(title(), winner === 'draw' ? t('goodGame') : '🏆 ' + t('victory'), storeA, storeB);
+  if (HAS_SERVER) api('/api/games', {method:'POST', body: JSON.stringify({
+    mode: vsAI ? 'vs AI' : '2 Players', scoreA: storeA, scoreB: storeB, winner,
+    durationSec: Math.round((Date.now() - gameStart) / 1000),
+    playerId: me ? me.id : 'anonymous'
+  })}).catch(() => {});
+}
+
+/* ---------- Computer player (strength follows your level) ---------- */
+// how many turns it looks ahead, and how often it just plays at random
+const AI = {Beginner:{depth:1, random:.6}, Intermediate:{depth:1, random:.25}, Advanced:{depth:2, random:.1},
+  Expert:{depth:4, random:.03}, Master:{depth:6, random:0}};
+function search(b, mover, depth, alpha, beta){
+  let best = -Infinity;
+  for (const m of movesFor(b, mover)) {
+    const r = playTurn(m, b, mover, false), other = mover === 'A' ? 'B' : 'A';
+    let score = mover === 'A' ? r.gainA - r.gainB : r.gainB - r.gainA;
+    if (!movesFor(r.board, other).length) { // game over: rows go to their owners
+      const left = p => range(p).reduce((n, i) => n + r.board[i], 0);
+      score += left(mover) - left(other);
+    } else if (depth > 1) score -= search(r.board, other, depth - 1, score - beta, score - alpha);
+    best = Math.max(best, score); alpha = Math.max(alpha, score);
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+function scoreMove(b, mover, m, depth){
+  const r = playTurn(m, b, mover, false), other = mover === 'A' ? 'B' : 'A';
+  let score = mover === 'A' ? r.gainA - r.gainB : r.gainB - r.gainA;
+  if (!movesFor(r.board, other).length) {
+    const left = p => range(p).reduce((n, i) => n + r.board[i], 0);
+    score += left(mover) - left(other);
+  } else if (depth > 1) score -= search(r.board, other, depth - 1, -Infinity, Infinity);
+  return score;
+}
+function bestMove(b, mover, depth){
+  let best = null, value = -Infinity;
+  for (const m of movesFor(b, mover)) { const v = scoreMove(b, mover, m, depth); if (v > value) { value = v; best = m; } }
+  return {best, value};
+}
+function chooseMove(){
+  const moves = movesFor(board, 'B'), {depth, random} = AI[myLevel()];
+  if (Math.random() < random) return moves[Math.floor(Math.random() * moves.length)];
+  return bestMove(board, 'B', depth).best;
+}
+
+/* ---------- Hint, undo, move list, review ---------- */
+const pitNo = i => i % 6 + 1;
+const humanTurn = () => mode === 'local' && !gameOver && !isAnimating && !aiThinking && !(vsAI && activePlayer === 'B');
+function hint(){
+  if (!humanTurn()) return;
+  const el = $('pit-' + bestMove(board, activePlayer, 5).best);
+  el.classList.add('highlight'); setTimeout(() => el.classList.remove('highlight'), 1500);
+}
+function undo(){
+  if (!humanTurn() || !undoStack.length) return;
+  let state;
+  do { state = undoStack.pop(); history.pop(); } while (vsAI && state.activePlayer !== 'A' && undoStack.length);
+  ({storeA, storeB, activePlayer, quietTurns} = state); board = state.board;
+  flash = {A:null, B:null}; reviewed = false; updateUI();
+}
+function drawMoves(){
+  const ul = $('move-list'); ul.textContent = '';
+  if (!history.length) addItem(ul, t('noMoves'));
+  let loss = {A:[], B:[]};
+  history.forEach((h, n) => {
+    let text = (n + 1) + '. ' + t('move', h.player, pitNo(h.pit), h.gain);
+    if (reviewed) {
+      const top = h.top || (h.top = bestMove(h.before, h.player, 4));
+      const diff = h.diff ?? (h.diff = top.value - scoreMove(h.before, h.player, h.pit, 4));
+      loss[h.player].push(Math.max(0, 100 - diff * 10));
+      text += ' — ' + (diff <= 0 ? t('best') : diff <= 4 ? t('good') : t('mistake', pitNo(top.best)));
+    }
+    addItem(ul, text);
+  });
+  if (reviewed && history.length) {
+    const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 100;
+    addItem(ul, t('accuracy', avg(loss.A), avg(loss.B)));
+  }
+  $('btn-hint').disabled = !humanTurn();
+  $('btn-undo').disabled = !humanTurn() || !undoStack.length;
+  $('btn-review').disabled = !gameOver || mode !== 'local' || !history.length;
+}
+
+/* ---------- Game clock (local games) ---------- */
+const timeText = p => { const n = Math.max(0, Math.ceil(clocks[p])); return '⏱ ' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+setInterval(() => {
+  const now = Date.now(), passed = (now - lastTick) / 1000; lastTick = now;
+  if (!clockMin || mode !== 'local' || gameOver || isAnimating || !history.length || document.querySelector('.modal-overlay.show')) return;
+  clocks[activePlayer] -= passed;
+  if (clocks[activePlayer] <= 0) { clocks[activePlayer] = 0; gameId++; endLocal(activePlayer === 'A' ? 'B' : 'A'); return; }
+  drawPlayers();
+  const el = $('info-' + activePlayer).querySelector('.clock'); if (el) el.textContent = timeText(activePlayer);
+}, 250);
+
+/* ---------- Daily puzzle: the same for everyone on a given date ---------- */
+function makePuzzle(day){
+  let seed = [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rand = n => { seed = (seed * 1664525 + 1013904223) >>> 0; return Math.floor(seed / 4294967296 * n); };
+  for (let tries = 0; tries < 2000; tries++) {
+    const b = Array.from({length:12}, () => rand(6));
+    const gains = movesFor(b, 'A').map(i => ({i, g: playTurn(i, b, 'A', false).gainA}));
+    const max = Math.max(0, ...gains.map(x => x.g));
+    if (max >= 8 && gains.filter(x => x.g === max).length === 1) return {b, max};
+  }
+  return {b: Array(12).fill(3), max: 0};
+}
+const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+function openPuzzle(){
+  const day = dayKey(new Date()), {b, max} = makePuzzle(day), grid = $('puzzle-grid');
+  grid.textContent = ''; $('puzzle-result').textContent = '';
+  [11,10,9,8,7,6,0,1,2,3,4,5].forEach(i => {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = b[i];
+    btn.disabled = i > 5 || !b[i]; if (!btn.disabled) btn.className = 'mine';
+    btn.onclick = () => {
+      const gain = playTurn(i, b, 'A', false).gainA;
+      if (gain !== max) { $('puzzle-result').textContent = t('wrong', gain); return; }
+      let saved = {day:'', n:0};
+      try { saved = JSON.parse(localStorage.getItem('gebeta_puzzle')) || saved; } catch {}
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      const n = saved.day === day ? saved.n : saved.day === dayKey(yesterday) ? saved.n + 1 : 1;
+      try { localStorage.setItem('gebeta_puzzle', JSON.stringify({day, n})); } catch {}
+      $('puzzle-result').textContent = t('right', max, n);
+    };
+    grid.appendChild(btn);
+  });
+  $('puzzle-modal').classList.add('show');
+}
+
+async function maybeAI(){
+  if (mode !== 'local' || !vsAI || activePlayer !== 'B' || gameOver) return;
+  const id = gameId;
+  aiThinking = true; updateUI();
+  await sleep(400 + Math.random() * 300);
+  if (id !== gameId) return;
+  executeLocalMove(chooseMove());
+}
+
+/* ---------- Drawing ---------- */
+function seeds(el, n){
+  for (let s = 0; s < n; s++) { const d = document.createElement('span'); d.className = 'seed'; el.appendChild(d); }
+}
+function canPlay(i){
+  if (isAnimating || gameOver || aiThinking || owner(i) !== activePlayer || !board[i]) return false;
+  if (mode === 'online') return !!roomId && myColor === activePlayer;
+  return !(vsAI && activePlayer === 'B');
+}
+function updateUI(){
+  drawPlayers(); drawMoves();
+  for (let i = 0; i < 12; i++) {
+    const el = $('pit-' + i), ok = canPlay(i);
+    el.textContent = '';
+    const c = document.createElement('span'); c.className = 'pit-count'; c.textContent = board[i] || ''; el.appendChild(c);
+    seeds(el, Math.min(board[i], 12));
+    el.className = 'pit' + (ok ? ' playable-' + activePlayer.toLowerCase() : '');
+    el.disabled = !ok;
+    el.setAttribute('aria-label', t('pit', owner(i), i % 6 + 1, board[i]));
+  }
+  [['store-a','A',storeA], ['store-b','B',storeB]].forEach(([id, p, n]) => {
+    const el = $(id); el.textContent = '';
+    const l = document.createElement('span'); l.className = 'store-label'; l.textContent = p + ' (' + n + ')'; el.appendChild(l);
+    seeds(el, Math.min(n, 30));
+  });
+  if (gameOver || searching) return;
+  const cls = 'status-turn-' + activePlayer.toLowerCase();
+  const p = activePlayer;
+  if (mode === 'online') setStatus(() => t(p === myColor ? 'yourTurn' : 'oppTurn', p), cls);
+  else if (aiThinking) setStatus(() => t('aiThink'), cls);
+  else setStatus(() => t('turn', p), cls);
+}
+
+function onPitClick(i){
+  if (!canPlay(i)) return;
+  if (mode === 'online') socket.emit('make_move', {roomId, index:i});
+  else executeLocalMove(i);
+}
+
+function showReward(title, message, a, b){
+  $('reward-title').textContent = title;
+  const body = $('reward-body'); body.textContent = '';
+  const box = document.createElement('div'); box.className = 'reward-box';
+  const big = document.createElement('div'); big.className = 'big'; big.textContent = message;
+  const score = document.createElement('p'); score.textContent = t('score', a, b);
+  box.append(big, score); body.appendChild(box);
+  $('reward-modal').classList.add('show');
+}
+
+/* ---------- Tabs and leaderboard ---------- */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'leaderboard') loadLeaderboard();
+}
+async function loadLeaderboard(){
+  const ul = $('leaderboard-list');
+  try {
+    const list = (await api('/api/leaderboard')).leaderboard;
+    ul.textContent = '';
+    if (!list.length) addItem(ul, t('noPlayers'));
+    list.forEach((u, i) => {
+      const li = document.createElement('li'), left = document.createElement('span'), right = document.createElement('span');
+      left.textContent = '#' + (i + 1) + ' ' + u.username + (LEVELS[u.level] ? ' · ' + t(u.level) : '') + (i === 0 ? ' 🏆' : '');
+      right.textContent = u.rating + (u.wins != null ? ' · W' + u.wins + '/L' + u.losses : '');
+      li.append(left, right); ul.appendChild(li);
+    });
+  } catch { ul.textContent = ''; addItem(ul, t('noBoard')); }
+}
+
+/* ---------- Start ---------- */
+[11,10,9,8,7,6,0,1,2,3,4,5].forEach(i => {
+  const p = document.createElement('button');
+  p.type = 'button'; p.id = 'pit-' + i; p.onclick = () => onPitClick(i);
+  $('pits').appendChild(p);
+});
+$('btn-new').onclick = () => { if (mayLeave()) newLocalGame(); };
+$('invite-form').onsubmit = e => { e.preventDefault(); sendChallenge($('invite-name').value); };
+$('btn-withdraw').onclick = withdraw;
+$('btn-accept').onclick = () => answer(true);
+$('btn-decline').onclick = () => answer(false);
+$('btn-hint').onclick = hint;
+$('btn-undo').onclick = undo;
+$('btn-review').onclick = () => { reviewed = true; drawMoves(); };
+$('btn-puzzle').onclick = openPuzzle;
+$('btn-close-puzzle').onclick = () => $('puzzle-modal').classList.remove('show');
+$('clock-select').onchange = e => { if (!mayLeave()) { e.target.value = String(clockMin); return; } clockMin = Number(e.target.value); newLocalGame(); };
+$('btn-mode').onclick = () => { if (mayLeave()) toggleAI(); };
+$('btn-online').onclick = () => { if (mayLeave()) findMatch(); };
+$('btn-cancel').onclick = newLocalGame;
+$('btn-how').onclick = () => { showTab('rules'); $('info').scrollIntoView({behavior:'smooth'}); };
+$('btn-auth').onclick = openAuth;
+$('btn-logout').onclick = logout;
+$('btn-toggle').onclick = () => {
+  authIsRegister = !authIsRegister;
+  setAuthLabels();
+};
+$('chat-to').onchange = () => { $('name-row').hidden = $('chat-to').value !== '?'; };
+$('btn-close-inbox').onclick = () => $('inbox-modal').classList.remove('show');
+$('btn-close-auth').onclick = closeAuth;
+$('btn-close-reward').onclick = () => $('reward-modal').classList.remove('show');
+$('auth-form').onsubmit = submitAuth;
+$('btn-voice').onclick = () => {
+  voiceOn = !voiceOn;
+  try { localStorage.setItem('gebeta_voice', voiceOn ? 'on' : 'off'); } catch {}
+  if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel();
+  voiceLabel(); speak('voiceTest', 'happy');
+};
+voiceLabel();
+$('btn-send').onclick = sendChat;
+$('chat-input').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
+
+$('lang').onchange = e => {
+  lang = e.target.value;
+  try { localStorage.setItem('gebeta_lang', lang); } catch {}
+  applyLanguage();
+};
+newLocalGame();
+applyLanguage();
+refreshMe().then(() => { if (token) connectSocket(); });
+if (HAS_SERVER) api('/api/online').then(d => { $('online-chip').textContent = t('online', d.count || 0); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
